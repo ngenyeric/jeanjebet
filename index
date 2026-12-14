@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jean Jebet's Engagement Contribution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f7f6; --card:#ffffff; --ink:#12263a; --muted:#5b6b7a; --line:#dbe4e1;
+  --accent:#1e8e5a; --accent-soft:#d9f0e4; --gold:#e0a526;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0e1a24; --card:#15242f; --ink:#eaf1f4; --muted:#9bb0bd; --line:#26394a; --accent:#3dc784; --accent-soft:#1b3a30; --gold:#f0bb47;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Public Sans",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 20px 60px}
+h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.15;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 16px}
+.event{display:inline-block;background:var(--accent-soft);color:var(--ink);border-radius:8px;padding:8px 14px;margin:0 0 32px;font-weight:600}
+.foot{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+.foot a{color:var(--accent);font-weight:600}
+.total{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(2.8rem,13vw,5.5rem);line-height:1;letter-spacing:-.02em}
+.total small{font-size:.35em;font-weight:600;color:var(--muted);margin-right:.25em;letter-spacing:0}
+.of{color:var(--muted);margin:8px 0 18px}
+.bar{height:22px;border-radius:11px;background:var(--accent-soft);overflow:hidden;position:relative}
+.fill{height:100%;width:0;background:var(--accent);border-radius:11px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;font-weight:600}
+.stats{display:grid;grid-template-columns:1fr;gap:12px;margin:32px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.stat b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:1.4rem;font-weight:600}
+.stat span{color:var(--muted);font-size:.85rem}
+h2{font-family:"Bricolage Grotesque",sans-serif;font-size:1.2rem;margin:0 0 10px}
+ul{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:10px}
+li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+li:last-child{border-bottom:0}
+li .who{font-weight:600}
+li .when{color:var(--muted);font-size:.85rem;display:block;font-weight:400}
+li .amt{font-weight:600;color:var(--accent);white-space:nowrap}
+.empty{padding:20px 16px;color:var(--muted)}
+.status{margin-top:20px;color:var(--muted);font-size:.85rem;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--gold)}
+.dot.live{background:var(--accent)}
+.dot.err{background:#d64545}
+@media (prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <p class="sub" id="subtitle"></p>
+  <p class="event" id="event"></p>
+
+  <div class="total" id="total" aria-live="polite">—</div>
+  <p class="of" id="of"></p>
+  <div class="goalwrap" id="goalwrap">
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="barwrap"><div class="fill" id="fill"></div></div>
+  <div class="meta"><span id="pct">0%</span><span id="left"></span></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="count">0</b><span>Contributions</span></div>
+  </div>
+
+  <h2>Latest contributions</h2>
+  <ul id="list"><li class="empty">Loading…</li></ul>
+
+  <div class="foot">Treasurer: <b id="treasurer"></b>. Questions or to confirm your contribution, call <a id="contact" href="#"></a>.</div>
+
+  <div class="status"><span class="dot" id="dot"></span><span id="statustext">Connecting…</span></div>
+</main>
+
+<script>
+/* ================= SETTINGS: edit these ================= */
+const CONFIG = {
+  TITLE: "Jean Jebet’s Engagement Contribution",
+  SUBTITLE: "Family, thank you for giving willingly. Every contribution, big or small, is a sign of love, unity and solidarity.",
+  GOAL: 0,                      // target amount. Use 0 to hide the goal and progress bar
+  CURRENCY: "KES",
+  // Paste your Google Sheet "Publish to web" CSV link below.
+  // Leave empty to preview with sample data.
+  SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSzLSTwrG7ogT8WKaFtvSJGjllMj8VVxXKsHbE4Byu00vD2GVQrsBeI959JHQAJ1F1hLY6iyh36Z9RD/pub?gid=0&single=true&output=csv",
+  REFRESH_SECONDS: 30,          // how often the page re-checks the sheet
+  SHOW_NAMES: true,             // false = show "Anonymous" for everyone
+  EVENT_NAME: "Engagement",
+  EVENT_DATE: "2026-12-22",     // YYYY-MM-DD
+  EVENT_DATE_TEXT: "22nd December 2026",
+  TREASURER: "Eric Ngeny",
+  CONTACT: "0711464440",
+  RECENT_COUNT: 10              // how many recent contributions to list
+};
+/* ======================================================== */
+
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("en-KE", {maximumFractionDigits: 0});
+const money = n => CONFIG.CURRENCY + " " + fmt(n);
+
+// Sample data used until a sheet link is added
+const SAMPLE = `Name,Amount
+Sample,1000`;
+
+// Minimal CSV parser that handles quotes and commas inside quotes
+function parseCSV(text){
+  const rows=[]; let row=[], cell="", q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){cell+='"';i++;} else q=false; }
+      else cell+=c;
+    } else if(c==='"') q=true;
+    else if(c===","){ row.push(cell); cell=""; }
+    else if(c==="\n"||c==="\r"){
+      if(c==="\r"&&text[i+1]==="\n") i++;
+      row.push(cell); cell=""; rows.push(row); row=[];
+    } else cell+=c;
+  }
+  if(cell!==""||row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(r=>r.some(x=>x.trim()!==""));
+}
+
+function toEntries(csv){
+  const rows=parseCSV(csv);
+  if(rows.length<2) return [];
+  const head=rows[0].map(h=>h.trim().toLowerCase());
+  const find=(...names)=>head.findIndex(h=>names.some(n=>h.includes(n)));
+  const iName=find("name","contributor","member");
+  const iAmt=find("amount","contribution","paid");
+  const iDate=find("date","time");
+  if(iAmt<0) throw new Error("No 'Amount' column found in the sheet.");
+  return rows.slice(1).map(r=>({
+    name: iName>=0 ? (r[iName]||"").trim() : "",
+    amount: parseFloat((r[iAmt]||"").replace(/[^0-9.\-]/g,""))||0,
+    date: iDate>=0 ? (r[iDate]||"").trim() : ""
+  })).filter(e=>e.amount>0);
+}
+
+function render(entries){
+  const total=entries.reduce((s,e)=>s+e.amount,0);
+  const hasGoal=CONFIG.GOAL>0;
+  const pct=hasGoal?Math.min(100,(total/CONFIG.GOAL)*100):0;
+  $("goalwrap").style.display=hasGoal?"":"none";
+  $("total").innerHTML=`<small>${CONFIG.CURRENCY}</small>${fmt(total)}`;
+  $("of").textContent=hasGoal?`raised of ${money(CONFIG.GOAL)} goal`:"raised so far";
+  $("fill").style.width=pct+"%";
+  $("barwrap").setAttribute("aria-valuenow",Math.round(pct));
+  $("pct").textContent=pct.toFixed(1)+"% reached";
+  $("left").textContent=total>=CONFIG.GOAL?"Goal reached. Thank you!":money(CONFIG.GOAL-total)+" to go";
+  $("count").textContent=fmt(entries.length);
+
+  const recent=entries.slice(-CONFIG.RECENT_COUNT).reverse();
+  const list=$("list"); list.innerHTML="";
+  if(!recent.length){ list.innerHTML='<li class="empty">No contributions yet. The first one will show here.</li>'; return; }
+  recent.forEach(e=>{
+    const li=document.createElement("li");
+    const left=document.createElement("div");
+    const who=document.createElement("span"); who.className="who";
+    who.textContent=CONFIG.SHOW_NAMES&&e.name?e.name:"Anonymous";
+    left.appendChild(who);
+    if(e.date){ const w=document.createElement("span"); w.className="when"; w.textContent=e.date; left.appendChild(w); }
+    const amt=document.createElement("span"); amt.className="amt"; amt.textContent=money(e.amount);
+    li.append(left,amt); list.appendChild(li);
+  });
+}
+
+function setStatus(kind,text){
+  $("dot").className="dot "+kind; $("statustext").textContent=text;
+}
+
+async function load(){
+  try{
+    let csv;
+    if(!CONFIG.SHEET_CSV_URL){
+      csv=SAMPLE; setStatus("","Showing sample data. Add your Google Sheet link in CONFIG to go live.");
+    } else {
+      const sep=CONFIG.SHEET_CSV_URL.includes("?")?"&":"?";
+      const res=await fetch(CONFIG.SHEET_CSV_URL+sep+"t="+Date.now(),{cache:"no-store"});
+      if(!res.ok) throw new Error("Could not reach the sheet ("+res.status+").");
+      csv=await res.text();
+      setStatus("live","Live. Updated "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+". Refreshes every "+CONFIG.REFRESH_SECONDS+"s.");
+    }
+    render(toEntries(csv));
+  }catch(err){
+    setStatus("err",err.message+" Will retry.");
+  }
+}
+
+$("title").textContent=CONFIG.TITLE;
+$("subtitle").textContent=CONFIG.SUBTITLE;
+document.title=CONFIG.TITLE;
+(function(){
+  const d=new Date(CONFIG.EVENT_DATE+"T00:00:00");
+  const days=Math.ceil((d-new Date())/86400000);
+  let t=CONFIG.EVENT_NAME+": "+CONFIG.EVENT_DATE_TEXT;
+  if(days>1) t+=". "+days+" days to go";
+  else if(days===1) t+=". Tomorrow";
+  else if(days===0) t+=". Today";
+  $("event").textContent=t;
+  $("treasurer").textContent=CONFIG.TREASURER;
+  $("contact").textContent=CONFIG.CONTACT;
+  $("contact").href="tel:"+CONFIG.CONTACT;
+})();
+load();
+setInterval(load,CONFIG.REFRESH_SECONDS*1000);
+</script>
+</body>
+</html>
