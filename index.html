@@ -65,7 +65,7 @@ li .amt{font-weight:600;color:var(--accent);white-space:nowrap}
     <div class="stat"><b id="count">0</b><span>Contributions</span></div>
   </div>
 
-  <h2>Latest contributions</h2>
+  <h2>Contributions</h2>
   <ul id="list"><li class="empty">Loading…</li></ul>
 
   <div class="foot">Treasurer: <b id="treasurer"></b>. Questions or to confirm your contribution, call <a id="contact" href="#"></a>.</div>
@@ -89,8 +89,7 @@ const CONFIG = {
   EVENT_DATE: "2026-12-22",     // YYYY-MM-DD
   EVENT_DATE_TEXT: "22nd December 2026",
   TREASURER: "Eric Ngeny",
-  CONTACT: "0711464440",
-  RECENT_COUNT: 10              // how many recent contributions to list
+  CONTACT: "0711464440"
 };
 /* ======================================================== */
 
@@ -150,7 +149,7 @@ function render(entries){
   $("left").textContent=total>=CONFIG.GOAL?"Goal reached. Thank you!":money(CONFIG.GOAL-total)+" to go";
   $("count").textContent=fmt(entries.length);
 
-  const recent=entries.slice(-CONFIG.RECENT_COUNT).reverse();
+  const recent=entries;
   const list=$("list"); list.innerHTML="";
   if(!recent.length){ list.innerHTML='<li class="empty">No contributions yet. The first one will show here.</li>'; return; }
   recent.forEach(e=>{
